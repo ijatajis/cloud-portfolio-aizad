@@ -4,25 +4,26 @@
 
 SENTINEL uses a lightweight, modular architecture built around a Python FastAPI backend, Linux system telemetry collectors, Docker CLI integration, Ansible automation, and a browser-based monitoring dashboard.
 
-The architecture separates real-time telemetry collection from infrastructure health-check automation.
+The architecture separates dashboard telemetry collection from infrastructure health-check automation.
 
 ## 2. Architecture Components
 
 ### 2.1 FastAPI Backend
 
-The backend provides two primary API endpoints:
+The application exposes the following primary routes:
 
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/` | GET | Serves the monitoring dashboard |
 | `/api/health` | GET | Returns infrastructure health and telemetry data |
-| `/api/ansible/run` | POST | Executes an Ansible health-check workflow |
+
+The backend acts as the central interface between infrastructure telemetry collectors and the browser-based dashboard.
 
 ### 2.2 Linux Host Telemetry
 
 The backend collects host-level information, including:
 
-- CPU count
+- CPU information and logical processor count
 - System load average
 - Memory utilization
 - System uptime
@@ -52,19 +53,19 @@ If Docker statistics are unavailable, container inventory remains available wher
 
 Ansible operates as a separate infrastructure health-check workflow.
 
-The FastAPI backend can trigger the Ansible playbook through the `/api/ansible/run` endpoint.
+The playbook performs the following operations:
 
-The workflow:
-
-1. Validates local request access.
-2. Checks the availability of the playbook, inventory and Ansible executable.
-3. Executes the health-check playbook.
-4. Collects uptime, memory, disk and Docker information.
+1. Collects system uptime and CPU load.
+2. Collects memory utilization.
+3. Collects filesystem utilization.
+4. Collects Docker container status.
 5. Evaluates disk utilization against an 85% warning threshold.
-6. Generates a timestamped JSON health report.
-7. Returns the latest report through the API.
+6. Assembles infrastructure health information.
+7. Generates a timestamped JSON health report.
 
-The execution includes a 60-second timeout.
+The generated reports are stored under `ansible/reports/`.
+
+Ansible health checks are currently a separate operational workflow and are not integrated into the dashboard API.
 
 ### 2.5 Frontend Dashboard
 
@@ -96,11 +97,9 @@ flowchart TD
 
     G -->|Refresh every 30 seconds| E
 
-    H[Operator] -->|Local API Request| I[POST /api/ansible/run]
-    I --> J[Ansible Playbook]
-    J --> A
-    J --> K[JSON Health Report]
-    K --> I
+    H[Operator] --> I[Ansible Playbook]
+    I --> A
+    I --> J[JSON Health Report]
 ```
 
 ## 4. Runtime Architecture
@@ -111,17 +110,16 @@ The FastAPI service runs behind a local application endpoint. External connectiv
 
 ## 5. Security Considerations
 
-The current implementation includes a localhost request restriction for the Ansible execution endpoint.
+Security considerations for the current architecture include:
 
-Additional security considerations include:
-
-- Authentication and authorization for operational endpoints.
-- Secure handling of infrastructure credentials.
-- Restricting access to sensitive telemetry.
-- Protecting automation execution privileges.
+- Excluding infrastructure-specific configuration and inventory files from the public portfolio.
+- Avoiding publication of operational reports and production logs.
+- Protecting production credentials and private network information.
+- Applying appropriate access controls to infrastructure monitoring services.
+- Restricting automation execution privileges.
 - Reviewing reverse proxy and tunnel access controls.
 
-The localhost restriction is an access check, not a complete authentication mechanism.
+Ansible health checks are executed as a separate operational workflow.
 
 ## 6. Design Considerations
 
@@ -131,7 +129,7 @@ The architecture follows several practical engineering principles:
 - Independent Docker inventory and resource-statistics collection.
 - Graceful handling of unavailable telemetry.
 - Structured JSON responses for integration.
-- Time-bounded automation execution.
+- Timestamped infrastructure health reporting.
 - Browser-based operational visibility.
 
 ## 7. Summary

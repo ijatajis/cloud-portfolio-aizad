@@ -12,11 +12,11 @@ The platform combines a Python FastAPI backend, browser-based monitoring dashboa
 
 ## Key Capabilities
 
-- **Host Telemetry:** CPU information, system load, memory utilization and uptime.
+- **Host Telemetry:** CPU information, system load, memory utilization and system uptime.
 - **Disk Monitoring:** Filesystem utilization with configurable warning thresholds.
 - **Docker Monitoring:** Container inventory, operational status, CPU, memory, network I/O and block I/O statistics.
 - **Service Monitoring:** Cloud connectivity service status.
-- **Infrastructure Automation:** On-demand Ansible health-check execution through a REST API.
+- **Infrastructure Automation:** Ansible-based infrastructure health checks.
 - **Health Reporting:** Timestamped JSON reports with disk utilization alerts.
 - **Dashboard:** Browser-based monitoring interface with automatic 30-second refresh.
 
@@ -49,16 +49,19 @@ See [Architecture Documentation](architecture.md) for further details.
 
 - The dashboard retrieves infrastructure information through the `/api/health` endpoint.
 - Docker inventory and resource statistics are collected independently.
-- Ansible health checks can be triggered through `/api/ansible/run`.
-- The automation workflow generates timestamped JSON health reports.
+- Ansible health checks are executed as a separate operational workflow.
+- The Ansible playbook generates timestamped JSON health reports.
 - Disk utilization reaching 85% triggers a warning.
+
+**Note:** Ansible health checks are currently a separate operational workflow and are not yet integrated into the dashboard API.
 
 ## Security Considerations
 
 - Infrastructure-specific configuration and inventory files are excluded from this public portfolio.
 - Operational reports and production logs are not published.
-- The Ansible execution endpoint includes a localhost access restriction in the current implementation.
 - Production credentials, private network details and sensitive operational information are not included.
+- Public documentation and demonstration reports use sanitized information.
+- Infrastructure monitoring and automation follow read-only operational principles where applicable.
 
 ## Project Scope
 

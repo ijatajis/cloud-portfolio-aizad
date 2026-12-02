@@ -1,0 +1,27 @@
+{
+  "hostname": "demo-server-01",
+  "generated_at": "2026-12-02T20:00:00+08:00",
+  "uptime_cpu_load": "20:00:00 up 15 days, 4:20, 1 user, load average: 0.35, 0.28, 0.20",
+  "memory": [
+    "total used free shared buff/cache available",
+    "Mem: 16Gi 6.2Gi 5.1Gi 128Mi 4.7Gi 9.2Gi",
+    "Swap: 2.0Gi 0B 2.0Gi"
+  ],
+  "disk": [
+    "Filesystem Size Used Avail Use% Mounted on",
+    "/dev/sda1 80G 70G 10G 88% /",
+    "/dev/sdb1 500G 125G 375G 25% /data"
+  ],
+  "disk_alerts": [
+    {
+      "mount": "/",
+      "usage": "88%",
+      "severity": "WARNING"
+    }
+  ],
+  "containers": [
+    "web-service,Up 10 days (healthy)",
+    "database-service,Up 10 days (healthy)",
+    "monitoring-service,Up 5 days"
+  ]
+}
